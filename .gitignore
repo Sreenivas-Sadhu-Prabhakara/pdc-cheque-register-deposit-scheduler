@@ -1,0 +1,18 @@
+# the built binary
+/pdc-cheque-register-deposit-scheduler
+/pdc-cheque-register-deposit-scheduler.exe
+
+# the register: other people's names, banks and cheque numbers, never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# scratch space for test runs and the local gate
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

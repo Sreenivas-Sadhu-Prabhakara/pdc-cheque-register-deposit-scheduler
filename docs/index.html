@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PDC &amp; Cheque Register with Deposit Scheduler · Open MSME</title>
+<meta name="description" content="A free, offline register of post-dated cheques received and issued, for small businesses in India and the Philippines. It schedules deposits, warns before your own cheque would overdraw an account, and on a bounce lays out the section 138 or BP 22 notice dates.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PDC &amp; Cheque Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance · India and the Philippines</p>
+    <h1>Post-dated cheque register and deposit scheduler</h1>
+    <p class="lede">Post-dated cheques pile up in a drawer. One gets deposited a day early and comes back, another is found three months late, and one of your own lands on an account that has just paid the rent. This keeps every cheque you hold and every cheque you have handed out in one register, tells you what to deposit and when, warns before your own cheque would bounce, and on a bounce lays out the notice dates.</p>
+    <div class="who">
+      <span class="pill">Traders, distributors, contractors</span>
+      <span class="pill reg">NI Act 1881 s.138 · BP Blg. 22</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Keeps one register that cannot be quietly edited.</strong> Every cheque received or issued, with the party, the bank, the cheque number, the amount and the date written on it. Nothing is ever edited or deleted: a deposit, a clearance, a bounce, a notice, a payment, a correction or a void is a new entry, and a correction is shown beside the original. Each cheque's status is worked out by replaying its entries in the order they happened, so a bounce typed in a week late lands where it happened.</p>
+    <p><strong>Lays out a deposit calendar.</strong> Each received cheque appears from the date written on it, never before, because a post-dated cheque presented early can be returned. A cheque whose date has passed and is still in the drawer stays at the top until you record what happened to it, with the last day it can usefully be presented: three months from its date in India (a figure you are asked to confirm), and in the Philippines day 90, the BP 22 best-evidence date, and day 180, when banking practice treats a cheque as stale.</p>
+    <p><strong>Warns before your own cheque would bounce.</strong> For each of your accounts it starts from the latest balance you recorded and takes off every cheque you have issued on it, on the very day it can be presented. Indian cheques have cleared continuously through the day since 4 October 2025, so no float is assumed. Money from a cheque you received is counted only once it has cleared; a second, hopeful column adds the ones that have not. With no balance recorded it says <em>not checked</em>, never <em>fine</em>.</p>
+    <p><strong>On a bounce, pre-fills the notice timeline.</strong> India: send the written demand within 30 days of the return memo, the drawer then has 15 days from receiving it, and the complaint is due within one calendar month after that. Philippines: the drawer has five banking days from proven receipt of a written notice of dishonor, counted around the bank holidays you list. Every step shows the rule it comes from.</p>
+    <p><strong>Hands off.</strong> A printable hand-off sheet carries the facts an advocate or lawyer needs. For India, the case itself continues in the <a href="https://sreenivas-sadhu-prabhakara.github.io/cheque-bounce-s-138-case/">Section 138 case tracker</a>; it does not import the sheet, so you type the facts in.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented. A distributor in India holds a customer's cheque for ₹1,25,000 dated 20 November 2026, deposits it on 21 November, and gets a return memo dated 23 November. The demand notice goes by Speed Post on 28 November and is delivered on 2 December. The tool, checked against a hand calculation:</p>
+    <pre tabindex="0">Presented within validity      21 Nov 2026   valid to 20 Feb 2027 (3 months, check current rules)
+Return memo                    23 Nov 2026
+Send the demand notice by      23 Dec 2026   23 Nov + 30 days          sent 28 Nov: done
+Drawer's time to pay ends      17 Dec 2026   delivered 2 Dec + 15 days  ended unpaid
+Complaint can be filed from    18 Dec 2026
+File the complaint by          17 Jan 2027   17 Dec + 1 calendar month  (a Sunday: flagged)</pre>
+    <p>The same business holds ₹2,00,000 in its current account on 29 December and has issued cheques of ₹2,40,000 dated 4 January and ₹60,000 dated 8 January. The bounced cheque is not counted, so the account reads <em>short by ₹40,000 on 4 January 2027</em>, before the first supplier banks it.</p>
+    <p>In the Philippines, a notice of dishonor received on Wednesday 23 December 2026, with 24, 25, 30 and 31 December and 1 January entered as bank holidays, gives the drawer until Wednesday 6 January 2027. A cheque dated 1 September and presented on 5 December was presented after day 90 (30 November): the tool says the presumption of knowledge is not available and knowledge must be proved another way, and that this does not by itself end the case.</p>
+
+    <h2>The rules it uses</h2>
+    <p>Every figure is editable, carries its source, and is printed DRAFT until you tick that you have checked it. A bounce keeps the figures it was recorded with, so changing a setting later cannot move an old deadline without a visible entry.</p>
+    <ul>
+      <li>Negotiable Instruments Act, 1881, section 138 provisos (b) and (c), and section 142(1)(b): 30 days, 15 days, one month.</li>
+      <li>Supreme Court directions of 2025 (Sanjabij Tari v. Kishore S. Borcar): a case synopsis with the complaint; summons by e-mail and WhatsApp.</li>
+      <li>India Post: Registered Post merged into Speed Post from 1 September 2025.</li>
+      <li>Batas Pambansa Blg. 22, section 2: 90 days to present for the presumption of knowledge, five banking days to pay after notice.</li>
+      <li>Carlos v. People, G.R. No. 277047 (2026), as reported by a law firm: personal service first, then registered mail or verified e-mail or chat, each with a sworn statement of service.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <pre tabindex="0"># needs Go 1.25 or later; no other dependency
+git clone https://github.com/sreenivas-sadhu-prabhakara/pdc-cheque-register-deposit-scheduler
+cd pdc-cheque-register-deposit-scheduler
+go build
+./pdc-cheque-register-deposit-scheduler -addr 127.0.0.1:8080 -data ./pdc-cheque-register-deposit-scheduler-data.json
+# then open http://127.0.0.1:8080</pre>
+
+    <h2>What it does not do</h2>
+    <div class="note">
+      <p>It never sends a notice, a message or an e-mail, and never files anything: it prepares, you serve. It cannot see your bank, so its overdraw check knows only the balances and cheques you type in. It ships no bank-holiday list. It computes no filing deadline for BP 22 and does not track a court case. It is not legal advice: check every date with your advocate or lawyer.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

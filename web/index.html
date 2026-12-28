@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PDC &amp; Cheque Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PDC &amp; Cheque Register <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance · India and the Philippines</p>
+    <h1>Post-dated cheque register and deposit scheduler</h1>
+    <p class="lede">Every cheque you hold and every cheque you have handed out, in one register that cannot be quietly edited. It tells you which cheques to deposit and when, warns before one of your own cheques would hit an empty account, and on a bounce lays out the section 138 or BP 22 notice dates.</p>
+    <div class="who">
+      <span class="pill">Traders, distributors, contractors</span>
+      <span class="pill reg">NI Act 1881 s.138 · BP Blg. 22</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <p class="hint" id="today-line" aria-live="polite"></p>
+    <div class="field">
+      <label for="asof">As of <span class="hint">blank is today; or look ahead</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="calendar" aria-pressed="true">Deposit calendar</button>
+    <button type="button" data-tab="register" aria-pressed="false">Register</button>
+    <button type="button" data-tab="add" aria-pressed="false">Add a cheque</button>
+    <button type="button" data-tab="cover" aria-pressed="false">Will it bounce?</button>
+    <button type="button" data-tab="bounces" aria-pressed="false">Bounces &amp; notices</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Figures &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── calendar ───────── -->
+  <section class="card panel" id="panel-calendar">
+    <h2>What to do, and when</h2>
+    <div id="alerts"></div>
+    <div id="calendar"></div>
+    <p class="empty" id="calendar-empty" hidden>No outstanding cheques. Add the cheques in your drawer under <strong>Add a cheque</strong>, and the ones you have handed out too.</p>
+    <p class="note">Received cheques are listed from the date written on them: depositing one earlier can get it returned. A cheque stays at the top until you record what happened to it. In India, since 4 October 2025 cheques clear continuously through the day, so one of your own cheques can be debited on its date: have the money in the account that morning.</p>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Register</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="reg-filter">Show</label>
+        <select id="reg-filter">
+          <option value="open">Outstanding and bounced</option>
+          <option value="all">Every cheque</option>
+          <option value="received">Received only</option>
+          <option value="issued">Issued only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="reg-search">Find <span class="hint">party, bank or cheque no.</span></label>
+        <div class="inp"><input type="text" id="reg-search" autocomplete="off"></div>
+      </div>
+    </div>
+    <div id="register"></div>
+    <p class="empty" id="register-empty" hidden>Nothing to show.</p>
+
+    <h3 class="sub" id="record-title">Record what happened to a cheque</h3>
+    <p class="hint">Nothing on this register is ever edited or deleted. A mistake is put right by a new entry that names the one it supersedes, and both stay visible.</p>
+    <form id="record-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="r-cheque">Cheque</label>
+          <select id="r-cheque"></select>
+        </div>
+        <div class="field">
+          <label for="r-kind">What happened</label>
+          <select id="r-kind"></select>
+        </div>
+      </div>
+      <p class="hint" id="r-help"></p>
+      <div class="row2">
+        <div class="field" data-for="deposit cleared bounced notice-sent notice-delivered paid closed handoff">
+          <label for="r-date" id="r-date-label">On</label>
+          <div class="inp"><input type="date" id="r-date"></div>
+          <span class="hint">blank is today</span>
+        </div>
+        <div class="field" data-for="bounced">
+          <label for="r-presented">Presented on <span class="hint">shown on the return memo</span></label>
+          <div class="inp"><input type="date" id="r-presented"></div>
+        </div>
+        <div class="field" data-for="deposit">
+          <label for="r-account">Into your account</label>
+          <div class="inp"><input type="text" id="r-account" list="accounts"></div>
+        </div>
+        <div class="field" data-for="paid">
+          <label for="r-amount">Amount paid</label>
+          <div class="inp"><input type="text" id="r-amount" inputmode="decimal" placeholder="as written, 1,00,000 or 100,000"></div>
+        </div>
+        <div class="field" data-for="notice-sent">
+          <label for="r-mode">How</label>
+          <select id="r-mode"></select>
+        </div>
+        <div class="field" data-for="notice-sent">
+          <label for="r-tracking">Tracking or reference no.</label>
+          <div class="inp"><input type="text" id="r-tracking"></div>
+        </div>
+        <div class="field" data-for="notice-delivered">
+          <label for="r-proof">Proof of delivery <span class="hint">where it is kept</span></label>
+          <div class="inp"><input type="text" id="r-proof"></div>
+        </div>
+        <div class="field" data-for="closed">
+          <label for="r-closed">Why it is closed</label>
+          <select id="r-closed"></select>
+        </div>
+        <div class="field" data-for="void">
+          <label for="r-target">Entry made in error</label>
+          <select id="r-target"></select>
+        </div>
+        <div class="field" data-for="bounced void">
+          <label for="r-reason" id="r-reason-label">Reason</label>
+          <div class="inp"><input type="text" id="r-reason"></div>
+        </div>
+      </div>
+      <div class="toggles" data-for="notice-sent">
+        <label for="r-sworn"><input type="checkbox" id="r-sworn"> A sworn statement of service was made for this attempt</label>
+      </div>
+      <div class="field">
+        <label for="r-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="r-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Add this entry</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Every entry, in the order written</h3>
+    <p class="hint">"Written" is this machine's clock when the entry was added. "Happened" is the day you said it happened. They are kept apart on purpose.</p>
+    <div id="log"></div>
+  </section>
+
+  <!-- ───────── add ───────── -->
+  <section class="card panel" id="panel-add" hidden>
+    <h2 id="add-title">Add a cheque</h2>
+    <p class="note" id="add-correcting" hidden></p>
+    <form id="add-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="a-direction">Which side are you on?</label>
+          <select id="a-direction">
+            <option value="received">I received it (a customer's cheque)</option>
+            <option value="issued">I issued it (my own cheque)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="a-jur">Drawn in</label>
+          <select id="a-jur">
+            <option value="IN">India (rupees)</option>
+            <option value="PH">Philippines (pesos)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="a-party" id="a-party-label">Who gave it to you (the drawer)</label>
+        <div class="inp"><input type="text" id="a-party" required placeholder="as written on the cheque"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="a-bank">Drawn on bank</label>
+          <div class="inp"><input type="text" id="a-bank" required></div>
+        </div>
+        <div class="field">
+          <label for="a-branch">Branch <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="a-branch"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="a-no">Cheque number</label>
+          <div class="inp"><input type="text" id="a-no" required inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label for="a-amount">Amount <span class="hint" id="a-cur">in rupees</span></label>
+          <div class="inp"><input type="text" id="a-amount" required inputmode="decimal" placeholder="1,00,000 or 100,000"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="a-date">Date written on the cheque</label>
+          <div class="inp"><input type="date" id="a-date" required></div>
+        </div>
+        <div class="field">
+          <label for="a-account" id="a-account-label">Your account to deposit it into <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="a-account" list="accounts" placeholder="the name you use for it"></div>
+        </div>
+      </div>
+      <div class="field" id="a-reason-field" hidden>
+        <label for="a-reason">Why is this being corrected?</label>
+        <div class="inp"><input type="text" id="a-reason"></div>
+      </div>
+      <div class="field">
+        <label for="a-note">Note <span class="hint">optional: what it is for, who handed it over</span></label>
+        <div class="inp"><input type="text" id="a-note"></div>
+      </div>
+      <p class="note" id="a-dup" hidden></p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="a-submit">Add to the register</button>
+        <button class="btn ghost" type="button" id="a-dup-ok" hidden>It is a different cheque: add it anyway</button>
+        <button class="btn ghost" type="button" id="a-cancel" hidden>Stop correcting</button>
+      </div>
+    </form>
+    <datalist id="accounts"></datalist>
+  </section>
+
+  <!-- ───────── cover ───────── -->
+  <section class="card panel" id="panel-cover" hidden>
+    <h2>Will one of my cheques bounce?</h2>
+    <p class="hint">For each of your accounts: your latest recorded balance, less every cheque you have issued on it that is not marked cleared, on the day it can first be presented. Money from cheques you received counts only once it has cleared. The hopeful column adds received cheques that have not cleared yet.</p>
+    <div id="cover"></div>
+    <p class="empty" id="cover-empty" hidden>No issued cheques and no balances yet.</p>
+
+    <h3 class="sub">Record a balance</h3>
+    <p class="hint">From your statement, passbook or banking app. This tool cannot see your bank.</p>
+    <form id="balance-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="b-account">Account</label>
+          <div class="inp"><input type="text" id="b-account" list="accounts" required></div>
+        </div>
+        <div class="field">
+          <label for="b-jur">In</label>
+          <select id="b-jur">
+            <option value="IN">India (rupees)</option>
+            <option value="PH">Philippines (pesos)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-amount">Balance <span class="hint">minus for overdrawn</span></label>
+          <div class="inp"><input type="text" id="b-amount" required inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-date">As at <span class="hint">blank is today</span></label>
+        <div class="inp"><input type="date" id="b-date"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record this balance</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── bounces ───────── -->
+  <section class="card panel" id="panel-bounces" hidden>
+    <h2>Bounced cheques and their notice dates</h2>
+    <p class="hint">Each return memo starts its own clock. Dates are worked from the figures stored with the bounce when it was recorded. This tool prepares; it never sends a notice and never files anything.</p>
+    <div id="bounces"></div>
+    <p class="empty" id="bounces-empty" hidden>No bounced cheques. Record a bounce from the Register.</p>
+    <div id="sheet" class="sheet" hidden tabindex="-1"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Figures and data</h2>
+
+    <h3 class="sub">Your business</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-business">Business name <span class="hint">goes on the hand-off sheet</span></label>
+        <div class="inp"><input type="text" id="s-business"></div>
+      </div>
+      <div class="field">
+        <label for="s-jur">New cheques default to</label>
+        <select id="s-jur">
+          <option value="IN">India</option>
+          <option value="PH">Philippines</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-warn">"Soon" means within</label>
+        <div class="inp has-suf"><input type="number" id="s-warn" min="0" max="120" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-stale">Flag a balance older than</label>
+        <div class="inp has-suf"><input type="number" id="s-stale" min="0" max="60" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-lead">Have funds in before the cheque date</label>
+        <div class="inp has-suf"><input type="number" id="s-lead" min="0" max="30" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+    <p class="hint">These three are this tool's own conventions, not law. The funds lead time defaults to nought because cheques can be debited on their date.</p>
+
+    <h3 class="sub">Statutory and banking figures</h3>
+    <p class="hint">Every date on a bounce timeline comes from these. Each shows where its default was read. Until you tick that you have checked a figure against the current rules, every timeline and hand-off sheet that uses it is stamped DRAFT. Changing a figure unticks it. A bounce already recorded keeps the figures it was recorded with.</p>
+    <div id="figures"></div>
+    <div class="field">
+      <label for="s-holidays">Philippine bank holidays <span class="hint">one date per line, YYYY-MM-DD; this tool ships none</span></label>
+      <textarea id="s-holidays" rows="4" spellcheck="false"></textarea>
+    </div>
+    <div class="toggles">
+      <label for="s-holidays-ok"><input type="checkbox" id="s-holidays-ok"> I have listed every bank holiday for the dates I rely on</label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save figures and settings</button>
+    </div>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint">A CSV of every cheque with its current status, in this tool's own working layout. It is not any prescribed register format.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/register.csv" download="pdc-register.csv">Download the register</a>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file, readable only by your own user account on this computer, and by anyone who can sign in as you or copy the file. Back it up by copying it. Nothing is sent anywhere.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">Plain text, to copy into your own browser: this tool makes no outbound request.</p>
+    <pre tabindex="0">Section 138 case tracker (after the hand-off, India)
+  https://sreenivas-sadhu-prabhakara.github.io/cheque-bounce-s-138-case/
+13-week cash-flow forecaster
+  https://sreenivas-sadhu-prabhakara.github.io/13-week-cash-flow-forecaster/
+Payables triage (pay this week)
+  https://sreenivas-sadhu-prabhakara.github.io/payables-triage-pay-this-week/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine. Not legal advice.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
