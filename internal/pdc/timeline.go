@@ -69,8 +69,13 @@ func BuildTimeline(v ChequeView, b Bounce, current Params, s Settings, asOf Date
 	t.Unconfirmed, t.Differ = Draft(p, current, d.Jurisdiction)
 	t.Draft = len(t.Unconfirmed) > 0 || len(t.Differ) > 0
 	var paidOn Date
+	paidHow := "Paid in full"
 	if b.PaidTotal >= d.Amount && len(b.Payments) > 0 {
 		t.Settled, paidOn = true, b.Payments[len(b.Payments)-1].Date
+	}
+	if v.Status == StatusCleared {
+		// Presented again after the bounce and honoured: nothing is owed on it.
+		t.Settled, paidOn, paidHow = true, v.StatusDate, "Cleared when presented again"
 	}
 	deadline := func(due, done Date) StepState {
 		switch {
@@ -134,10 +139,16 @@ func BuildTimeline(v ChequeView, b Bounce, current Params, s Settings, asOf Date
 			break
 		}
 		payBy := service.AddDays(p.INPayDays)
+		// Counted from the sending, every date here is the earliest possible:
+		// safe for a "by" date, but too early for the day a complaint may be filed.
+		early := deliveredOn.Zero()
 		payState, unpaid := StepPending, ""
 		switch {
 		case t.Settled:
 			payState = StepDone
+		case asOf.After(payBy) && early:
+			payState = StepWarn
+			unpaid = "No payment recorded, and no delivery either: the drawer's days may not have ended yet."
 		case asOf.After(payBy):
 			payState = StepInfo
 			unpaid = "Ended with no payment recorded."
@@ -147,12 +158,18 @@ func BuildTimeline(v ChequeView, b Bounce, current Params, s Settings, asOf Date
 		add(Step{Key: "pay", Label: "Drawer's time to pay ends", Date: payBy, State: payState,
 			Rule: fmt.Sprintf("NI Act s.138 proviso (c): %d days from receipt of the notice, counted from %s", p.INPayDays, basis), Note: unpaid})
 		if t.Settled {
-			add(Step{Key: "paid", Label: "Paid in full", Date: paidOn, State: StepDone, Rule: "Recorded payment"})
+			add(Step{Key: "paid", Label: paidHow, Date: paidOn, State: StepDone, Rule: "Recorded payment or clearance"})
 			break
 		}
 		coa := payBy.AddDays(1)
-		add(Step{Key: "cause", Label: "Complaint can be filed from", Date: coa, State: StepInfo,
-			Rule: "The day after the drawer's days end unpaid"})
+		cause := Step{Key: "cause", Label: "Complaint can be filed from", Date: coa, State: StepInfo,
+			Rule: "The day after the drawer's days end unpaid"}
+		if early {
+			cause.State = StepWarn
+			cause.Note = fmt.Sprintf("Counted from the day the notice was sent, because no delivery is recorded. The drawer received it that day at the earliest, so the real date may be later than %s: record the delivery before filing. A complaint filed before the drawer's %d days end is filed too early.", coa, p.INPayDays)
+			t.Warnings = append(t.Warnings, cause.Note)
+		}
+		add(cause)
 		fileBy := payBy.AddMonths(p.INComplaintMonths)
 		add(Step{Key: "complaint", Label: "File the complaint by", Date: fileBy, State: deadline(fileBy, Date{}),
 			Rule: fmt.Sprintf("NI Act s.142(1)(b): within %d calendar month(s) after the drawer's days end, not 30 days", p.INComplaintMonths),
@@ -232,7 +249,7 @@ func BuildTimeline(v ChequeView, b Bounce, current Params, s Settings, asOf Date
 			Rule: fmt.Sprintf("BP 22 s.2: %d banking days from receipt on %s", p.PHPayBankingDays, deliveredOn),
 			Note: strings.TrimSpace(unpaid + " " + holidayNote(deliveredOn, payBy, p.PHHolidays))})
 		if t.Settled {
-			add(Step{Key: "paid", Label: "Paid in full", Date: paidOn, State: StepDone, Rule: "Recorded payment"})
+			add(Step{Key: "paid", Label: paidHow, Date: paidOn, State: StepDone, Rule: "Recorded payment or clearance"})
 			break
 		}
 		add(Step{Key: "after", Label: "Unpaid from", Date: payBy.AddDays(1), State: StepInfo,
@@ -261,7 +278,7 @@ func BuildTimeline(v ChequeView, b Bounce, current Params, s Settings, asOf Date
 		}
 	}
 	if t.Settled {
-		t.Next = "Nothing: paid in full on " + paidOn.String()
+		t.Next = "Nothing: " + strings.ToLower(paidHow) + " on " + paidOn.String()
 	}
 	return t
 }

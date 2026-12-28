@@ -41,6 +41,15 @@ func TestSection138TimelineMatchesHandCalculation(t *testing.T) {
 	if got := step(t, tl, "complaint"); got.Date.String() != "2026-12-12" {
 		t.Fatalf("assumed-service complaint date %s, want 2026-12-12", got.Date)
 	}
+	// But the earliest date is the wrong side for "can be filed from": it must
+	// say the real date is later, and the drawer's days must not read as ended.
+	tl = BuildTimeline(v, v.Bounces[0], r.Params, r.Settings, MustDate("2026-11-20"))
+	if got := step(t, tl, "cause"); got.Date.String() != "2026-11-13" || got.State != StepWarn || !strings.Contains(got.Note, "real date may be later") {
+		t.Fatalf("filing-from date counted from the sending not marked as too early: %+v", got)
+	}
+	if got := step(t, tl, "pay"); got.State != StepWarn || strings.Contains(got.Note, "Ended") {
+		t.Fatalf("drawer's days read as ended with no delivery recorded: %+v", got)
+	}
 	must(t, r, Event{Kind: KindNoticeDelivered, Cheque: c.ID, Proof: "Speed Post POD", Date: MustDate("2026-11-02")}, "2026-11-03")
 	v, _ = r.View(c.ID)
 	tl = BuildTimeline(v, v.Bounces[0], r.Params, r.Settings, MustDate("2026-12-10"))
@@ -193,5 +202,25 @@ func TestHandoffSheetCarriesTheFactsAndTheDraftStamp(t *testing.T) {
 	}
 	if !sh.Draft || len(sh.DraftWhy) == 0 || !strings.Contains(strings.Join(sh.Notes, " "), "does not import") {
 		t.Fatalf("draft %v notes %v", sh.Draft, sh.Notes)
+	}
+}
+
+// A cheque that bounced, was deposited again and cleared has been paid: its
+// bounce must not keep asking for a demand notice or a complaint.
+func TestClearedOnRepresentationSettlesTheBounce(t *testing.T) {
+	r := New()
+	c := must(t, r, received(India, "A Traders", "000777", 4000000, "2026-12-01", "CA"), "2026-12-01")
+	bounced(t, r, c, "2026-12-04", "2026-12-03")
+	must(t, r, Event{Kind: KindDeposit, Cheque: c.ID, Account: "CA", Date: MustDate("2026-12-20")}, "2026-12-20")
+	must(t, r, Event{Kind: KindCleared, Cheque: c.ID, Date: MustDate("2026-12-22")}, "2026-12-22")
+	v, _ := r.View(c.ID)
+	tl := BuildTimeline(v, v.Bounces[0], r.Params, r.Settings, MustDate("2026-12-29"))
+	if !tl.Settled || !strings.Contains(tl.Next, "cleared") {
+		t.Fatalf("a cheque cleared on re-presentation still reads as owed: settled %v, next %q", tl.Settled, tl.Next)
+	}
+	for _, st := range tl.Steps {
+		if st.State == StepSoon || st.State == StepMissed {
+			t.Errorf("step %q still %s after the cheque cleared", st.Label, st.State)
+		}
 	}
 }

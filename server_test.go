@@ -191,3 +191,30 @@ func TestFailedSaveChangesNothing(t *testing.T) {
 		t.Fatal("rejected write reported success")
 	}
 }
+
+func TestForeignOriginCannotAppend(t *testing.T) {
+	srv, _ := newTestServer(t)
+	do(t, srv, http.MethodPost, "/api/events", cheque("50,000", "1"))
+	body := `{"kind":"void","target":"E1","reason":"forged"}`
+	req := httptest.NewRequest(http.MethodPost, "/api/events", strings.NewReader(body))
+	req.Header.Set("Origin", "http://evil.example")
+	req.Header.Set("Content-Type", "text/plain")
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("a cross-site void answered %d %s", rec.Code, rec.Body)
+	}
+	srv.store.Read(func(r *pdc.Register) {
+		if len(r.Events) != 1 {
+			t.Errorf("a cross-site request added an entry: %d entries", len(r.Events))
+		}
+	})
+	// The page itself (same origin) still writes.
+	req = httptest.NewRequest(http.MethodPost, "/api/events", strings.NewReader(body))
+	req.Header.Set("Origin", "http://"+req.Host)
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Errorf("a same-origin void answered %d %s", rec.Code, rec.Body)
+	}
+}

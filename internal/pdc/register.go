@@ -189,9 +189,9 @@ func (r *Register) Normalise() {
 		r.Settings.DefaultJurisdiction = India
 	}
 	if r.Params.Validate() != nil {
-		confirmed := r.Params.Confirmed
+		// Missing or impossible figures are replaced by the defaults, and the
+		// defaults were never confirmed: keeping old ticks would hide the DRAFT.
 		r.Params = DefaultParams()
-		r.Params.Confirmed = confirmed
 	}
 	r.Params = r.Params.Tidy()
 }

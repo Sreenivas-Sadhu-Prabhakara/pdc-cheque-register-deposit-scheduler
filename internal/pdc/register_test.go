@@ -189,3 +189,13 @@ func TestVoidedChequeLeavesEverythingButTheRegister(t *testing.T) {
 		t.Fatal("an entry on a voided cheque was accepted")
 	}
 }
+
+func TestReplacedFiguresAreNotLeftConfirmed(t *testing.T) {
+	r := New()
+	r.Params.INNoticeDays = 0 // a figure no form could save: a hand-edited file
+	r.Params.Confirmed = map[string]bool{"inNoticeDays": true, "inPayDays": true}
+	r.Normalise()
+	if r.Params.INNoticeDays != 30 || len(r.Params.Confirmed) != 0 {
+		t.Fatalf("figures %d, confirmed %v: defaults put back must say DRAFT", r.Params.INNoticeDays, r.Params.Confirmed)
+	}
+}

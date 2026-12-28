@@ -40,6 +40,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
+	// Another site open in the same browser can POST a text/plain body with
+	// no preflight; a foreign Origin must not be able to append (or void) an
+	// entry on this register.
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host {
+			writeError(w, http.StatusForbidden, fmt.Errorf("requests from another site are refused"))
+			return
+		}
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
